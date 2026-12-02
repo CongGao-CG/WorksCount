@@ -168,7 +168,7 @@ function renderCountryCharts(chartsByYear) {
 async function loadCounts() {
   const status = document.querySelector("#status");
   try {
-    const response = await fetch("./data.json");
+    const response = await fetch("./data.json?schema=country-charts", { cache: "no-cache" });
     if (!response.ok) throw new Error("Missing count data");
     const { updated_at, journals, country_charts, country_chart } = await response.json();
     const date = new Date(updated_at);
