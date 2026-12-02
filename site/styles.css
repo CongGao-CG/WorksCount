@@ -55,6 +55,7 @@ th, td { text-align: left; }
 #map-country { font: inherit; font-size: .9rem; max-width: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: .25rem; padding: .35rem .5rem; }
 .map-viewport { overflow-x: auto; margin-top: .75rem; background: #f0f4f1; }
 #map-world { display: block; width: 100%; min-width: 52rem; height: auto; }
+.map-grid { fill: none; stroke: #cddad3; stroke-width: .65; pointer-events: none; }
 .map-land { fill: #d8dfd8; stroke: #fff; stroke-width: .55; stroke-linejoin: round; }
 .map-land [data-country], .map-label { cursor: pointer; }
 .map-land .has-papers { fill: #91c2ad; }

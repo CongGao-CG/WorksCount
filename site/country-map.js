@@ -13,7 +13,7 @@ async function renderCountryMap(charts, byCountry) {
   }
 
   try {
-    const response = await fetch("./world-map.json?v=1");
+    const response = await fetch("./world-map.json?v=2");
     if (!response.ok) throw new Error("Missing world map");
     const geometry = await response.json();
     const svg = document.querySelector("#map-world");
@@ -40,7 +40,8 @@ async function renderCountryMap(charts, byCountry) {
       regions.set(code, { ...entry, group });
     }
     const labels = mapElement("g", { class: "map-label-layer" });
-    svg.replaceChildren(land, labels);
+    const grid = mapElement("path", { class: "map-grid", d: geometry.graticulePath });
+    svg.replaceChildren(grid, land, labels);
     const viewport = svg.parentElement;
     viewport.hidden = false;
     drawMapLabels(labels, entries);
