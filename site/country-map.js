@@ -7,6 +7,7 @@ function mapElement(tag, attributes = {}) {
 async function renderCountryMap(charts, byCountry) {
   const status = document.querySelector("#map-status");
   const available = charts.map(chart => Boolean(chart?.hasWorkIds));
+  const haveBothYears = available.every(Boolean);
   if (!available.some(Boolean)) {
     status.textContent = "Country paper counts are unavailable for this snapshot.";
     return;
@@ -22,15 +23,26 @@ async function renderCountryMap(charts, byCountry) {
     if (geometry.contextPath) land.append(mapElement("path", { d: geometry.contextPath }));
     const entries = [];
     const regions = new Map();
+    const maxTotal = Math.max(0, ...Array.from(byCountry.values(), country =>
+      country.workIds[0].size + country.workIds[1].size));
     const names = new Intl.DisplayNames("en", { type: "region" });
     for (const { code, point, d, small } of geometry.countries) {
       const country = byCountry.get(code);
       const name = country?.name ?? names.of(code);
       const counts = available.map((valid, i) => valid ? country?.workIds[i].size ?? 0 : null);
       const hasPapers = counts.some(count => count > 0);
-      const group = mapElement("g", { "data-country": code, class: hasPapers ? "has-papers" : "" });
+      const group = mapElement("g", { "data-country": code });
       const title = mapElement("title");
       title.textContent = `${name} · 2025: ${counts[0] ?? "—"} · 2026: ${counts[1] ?? "—"}`;
+      if (haveBothYears) {
+        const total = counts[0] + counts[1];
+        group.dataset.total = total;
+        if (total > 0) {
+          const intensity = maxTotal === 1 ? 0 : (total - 1) / (maxTotal - 1);
+          group.style.setProperty("--map-intensity", `${intensity * 100}%`);
+        }
+        title.textContent += ` · Total: ${total}`;
+      }
       group.append(title);
       if (d) group.append(mapElement("path", { d }));
       if (!d || (small && hasPapers)) group.append(mapElement("circle", { cx: point[0], cy: point[1], r: 2.2 }));
@@ -89,9 +101,18 @@ async function renderCountryMap(charts, byCountry) {
       if (target) selectCountry(target.dataset.countryLabel ?? target.dataset.country);
     });
     picker.hidden = false;
+    if (haveBothYears) {
+      const positiveScale = document.querySelector("#map-positive-scale");
+      if (maxTotal > 0) {
+        positiveScale.classList.toggle("single-value", maxTotal === 1);
+        document.querySelector("#map-maximum").textContent = numberFormat.format(maxTotal);
+        positiveScale.hidden = false;
+      }
+      document.querySelector("#map-scale").hidden = false;
+    }
     document.querySelector(".map-footer").hidden = false;
     status.hidden = true;
-    if (available.includes(false)) document.querySelector("#map-key").append(" · — data unavailable");
+    if (!haveBothYears) document.querySelector("#map-key").append(" · Combined totals unavailable");
   } catch (error) {
     document.querySelector(".map-viewport").hidden = true;
     status.textContent = "The country map could not be loaded.";
