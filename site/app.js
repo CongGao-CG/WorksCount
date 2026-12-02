@@ -204,8 +204,7 @@ function renderPie(figure, chart, slices, index) {
   for (const { label } of labels) observer.observe(label);
 }
 
-function renderCountryCharts(chartsByYear) {
-  const charts = years.map(year => knownCountryChart(chartsByYear[year]));
+function collectCountries(charts) {
   const regionNames = new Intl.DisplayNames("en", { type: "region" });
   const byCountry = new Map();
   for (const [index, chart] of charts.entries()) {
@@ -223,6 +222,10 @@ function renderCountryCharts(chartsByYear) {
     }
   }
 
+  return byCountry;
+}
+
+function renderCountryCharts(charts, byCountry) {
   const countries = [...byCountry.values()].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   const colors = ["#067763", "#4776a0", "#cd8452", "#82679d", "#ac9a43", "#97b9ac"];
   const separateCount = countries.length > colors.length ? colors.length - 1 : countries.length;
@@ -266,7 +269,11 @@ async function loadCounts() {
     document.querySelector(".snapshot").hidden = false;
     document.querySelector(".dashboard").hidden = false;
     status.hidden = true;
-    renderCountryCharts(country_charts ?? { 2026: country_chart });
+    const chartsByYear = country_charts ?? { 2026: country_chart };
+    const charts = years.map(year => knownCountryChart(chartsByYear[year]));
+    const byCountry = collectCountries(charts);
+    renderCountryCharts(charts, byCountry);
+    renderCountryMap(charts, byCountry);
   } catch {
     status.textContent = "Article counts are currently unavailable. Please check again after the next update.";
   }

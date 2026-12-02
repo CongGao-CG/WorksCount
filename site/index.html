@@ -7,8 +7,10 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=8">
-  <script src="./app.js?v=13" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <script src="./map-labels.js?v=1" defer></script>
+  <script src="./country-map.js?v=1" defer></script>
+  <script src="./app.js?v=14" defer></script>
 </head>
 <body>
   <main class="wrap">
@@ -24,27 +26,48 @@
     <noscript><p>Enable JavaScript to view the table and charts.</p></noscript>
 
     <div class="dashboard" hidden>
-      <div class="counts" role="region" aria-label="Article counts by journal and topic" tabindex="0">
-        <table aria-label="Article counts by journal, topic, and publication year">
-          <colgroup><col class="journal-col"></colgroup>
-          <colgroup><col class="prior-year"><col></colgroup>
-          <colgroup><col class="prior-year"><col></colgroup>
-          <thead>
-            <tr>
-              <th scope="col" rowspan="2">Journal</th>
-              <th scope="colgroup" colspan="2">All articles</th>
-              <th scope="colgroup" colspan="2">Tropical and Extratropical Cyclones Research</th>
-            </tr>
-            <tr>
-              <th scope="col" class="numeric">2025</th>
-              <th scope="col" class="numeric">2026 (% of 2025)</th>
-              <th scope="col" class="numeric">2025</th>
-              <th scope="col" class="numeric">2026 (% of 2025)</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-        <p id="cyclone-status" hidden>Cyclone topic counts are unavailable in this snapshot.</p>
+      <div class="journal-column">
+        <div class="counts" role="region" aria-label="Article counts by journal and topic" tabindex="0">
+          <table aria-label="Article counts by journal, topic, and publication year">
+            <colgroup><col class="journal-col"></colgroup>
+            <colgroup><col class="prior-year"><col></colgroup>
+            <colgroup><col class="prior-year"><col></colgroup>
+            <thead>
+              <tr>
+                <th scope="col" rowspan="2">Journal</th>
+                <th scope="colgroup" colspan="2">All articles</th>
+                <th scope="colgroup" colspan="2">Tropical and Extratropical Cyclones Research</th>
+              </tr>
+              <tr>
+                <th scope="col" class="numeric">2025</th>
+                <th scope="col" class="numeric">2026 (% of 2025)</th>
+                <th scope="col" class="numeric">2025</th>
+                <th scope="col" class="numeric">2026 (% of 2025)</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="cyclone-status" hidden>Cyclone topic counts are unavailable in this snapshot.</p>
+        </div>
+        <section id="country-map" aria-labelledby="map-title">
+          <div class="map-heading">
+            <div>
+              <h2 id="map-title">Cyclone papers by first-author country</h2>
+              <p id="map-key">Papers per country · <strong>2025 / 2026</strong><span class="map-scroll-hint"> · Scroll across the map</span></p>
+            </div>
+            <select id="map-country" aria-label="Find a country on the map" hidden>
+              <option value="">Find a country</option>
+            </select>
+          </div>
+          <p id="map-status" role="status">Loading country map…</p>
+          <div class="map-viewport" role="region" aria-label="World map, scroll horizontally on small screens" tabindex="0" hidden>
+            <svg id="map-world" role="img" aria-labelledby="map-title map-key"></svg>
+          </div>
+          <div class="map-footer" hidden>
+            <div id="map-detail" aria-live="polite"></div>
+            <small>Boundaries from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></small>
+          </div>
+        </section>
       </div>
       <section class="country-charts" aria-labelledby="country-title">
         <h2 id="country-title">First-author affiliations</h2>
