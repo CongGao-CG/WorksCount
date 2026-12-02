@@ -7,9 +7,9 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./styles.css?v=12">
   <script src="./map-labels.js?v=1" defer></script>
-  <script src="./country-map.js?v=3" defer></script>
+  <script src="./country-map.js?v=4" defer></script>
   <script src="./app.js?v=14" defer></script>
 </head>
 <body>
@@ -51,22 +51,14 @@
         </div>
         <section id="country-map" aria-labelledby="map-title">
           <div class="map-heading">
-            <div>
-              <h2 id="map-title">Cyclone papers by first-author country</h2>
-              <p id="map-key">Papers per country · <strong>2025 / 2026</strong><span class="map-scroll-hint"> · Scroll across the map</span></p>
-            </div>
+            <h2 id="map-title">Cyclone papers by first-author country</h2>
             <select id="map-country" aria-label="Find a country on the map" hidden>
               <option value="">Find a country</option>
             </select>
           </div>
-          <div id="map-scale" hidden>
-            <strong>Total papers (2025 + 2026)</strong>
-            <span class="map-zero-key"><i aria-hidden="true"></i>0</span>
-            <span id="map-positive-scale" hidden><span class="map-minimum">1</span><i class="map-ramp" aria-hidden="true"></i><span id="map-maximum"></span></span>
-          </div>
           <p id="map-status" role="status">Loading country map…</p>
           <div class="map-viewport" role="region" aria-label="World map, scroll horizontally on small screens" tabindex="0" hidden>
-            <svg id="map-world" role="img" aria-labelledby="map-title map-key" aria-describedby="map-scale"></svg>
+            <svg id="map-world" role="img" aria-labelledby="map-title" aria-description="Labels give 2025 and 2026 counts in that order. Darker red indicates more papers across both years."></svg>
           </div>
           <div class="map-footer" hidden>
             <div id="map-detail" aria-live="polite"></div>
@@ -96,12 +88,9 @@
               <tbody></tbody>
             </table>
           </details>
-          <p id="country-method">The pies split each paper equally among its first author’s recorded countries. The table counts each matching paper once per row.</p>
         </div>
       </section>
     </div>
-
-    <p class="method">Each count includes works that OpenAlex classifies as articles, assigns to the indicated publication year, and lists under the journal as their primary source. The 2026 counts reflect records available at the latest update.</p>
   </main>
 </body>
 </html>

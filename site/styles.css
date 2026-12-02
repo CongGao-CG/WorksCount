@@ -12,7 +12,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
-.wrap { width: min(1376px, 94%); margin-inline: auto; }
+.wrap { width: min(1376px, 94%); margin-inline: auto; padding-bottom: 2rem; }
 a { color: #045e50; text-underline-offset: .21em; }
 a:hover { text-decoration-thickness: 2px; }
 .intro { display: flex; justify-content: space-between; gap: 1.75rem; align-items: end; padding: clamp(2.8rem, 6vw, 5rem) 0 clamp(2.4rem, 5vw, 3.8rem); }
@@ -25,7 +25,7 @@ h1 { font-size: clamp(2.8rem, 6vw, 5.15rem); line-height: 1.02; letter-spacing: 
 .snapshot time { font-size: .9rem; font-weight: 600; }
 :focus-visible { outline: 2px solid var(--present); outline-offset: 3px; }
 .dashboard { display: grid; gap: 2rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
-.journal-column { min-width: 0; container-type: inline-size; }
+.journal-column { min-width: 0; }
 .counts { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 .counts table { min-width: 44rem; border-top: 2px solid var(--ink); table-layout: fixed; }
@@ -46,22 +46,9 @@ th, td { text-align: left; }
 #country-map { --map-zero: #d9dcd8; --map-low: #ffd3bf; --map-high: #9c0920; margin-top: 2rem; border-top: 2px solid var(--ink); padding-top: .85rem; }
 .map-heading { display: flex; align-items: start; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .map-heading h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; font-weight: 600; }
-#map-key, #map-status { color: var(--muted); font-size: .92rem; margin-top: .4rem; }
-#map-key strong { color: var(--ink); font-weight: 600; }
-.map-scroll-hint { display: none; }
-@container (max-width: 51.99rem) {
-  .map-scroll-hint { display: inline; }
-}
+#map-status { color: var(--muted); font-size: .92rem; margin-top: .4rem; }
 #map-country { font: inherit; font-size: .9rem; max-width: 100%; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: .25rem; padding: .35rem .5rem; }
 .map-viewport { overflow-x: auto; margin-top: .75rem; background: #f0f4f1; }
-#map-scale { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin-top: .65rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
-#map-scale strong { font-weight: 500; }
-.map-zero-key, #map-positive-scale { display: inline-flex; align-items: center; gap: .35rem; }
-.map-zero-key i, .map-ramp { height: .7rem; }
-.map-zero-key i { width: .85rem; background: var(--map-zero); }
-.map-ramp { width: 7rem; background: linear-gradient(to right in srgb, var(--map-low), var(--map-high)); }
-.single-value .map-minimum { display: none; }
-.single-value .map-ramp { width: .85rem; background: var(--map-low); }
 #map-world { display: block; width: 100%; min-width: 52rem; height: auto; }
 .map-grid { fill: none; stroke: #cddad3; stroke-width: .65; pointer-events: none; }
 .map-land { fill: #e5e7e4; stroke: #fff; stroke-width: .55; stroke-linejoin: round; }
@@ -86,8 +73,7 @@ th, td { text-align: left; }
 .country-charts figcaption { display: flex; align-items: baseline; gap: .55rem; }
 .country-charts figcaption strong { font-size: 1.25rem; font-weight: 600; }
 .country-scope { border-left: 1px solid var(--rule); padding-left: .55rem; font-variant-numeric: tabular-nums; }
-.country-scope, #country-method { color: var(--muted); font-size: .9rem; }
-#country-method { margin-top: .8rem; }
+.country-scope { color: var(--muted); font-size: .9rem; }
 .country-pie { position: relative; display: grid; grid-template-columns: 1fr 36% 1fr; column-gap: 6%; margin-block: .65rem .25rem; }
 .pie-disc { align-self: center; aspect-ratio: 1; border-radius: 50%; }
 .pie-labels { display: flex; flex-direction: column; justify-content: space-evenly; gap: .45rem; min-width: 0; }
@@ -100,7 +86,6 @@ th, td { text-align: left; }
 .swatch { display: inline-block; width: .7rem; height: .7rem; margin-right: .4rem; border-radius: 50%; }
 #country-details { margin-top: .5rem; border-top: 1px solid var(--rule); padding-top: .4rem; }
 #country-details summary { width: fit-content; color: #045e50; font-size: .9rem; cursor: pointer; }
-.method { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--rule); padding: 1.5rem 0 3.2rem; margin-top: 2.5rem; }
 @media (min-width: 68rem) {
   .dashboard { grid-template-columns: minmax(44rem, 1fr) minmax(17rem, 24%); }
 }

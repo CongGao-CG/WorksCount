@@ -101,18 +101,9 @@ async function renderCountryMap(charts, byCountry) {
       if (target) selectCountry(target.dataset.countryLabel ?? target.dataset.country);
     });
     picker.hidden = false;
-    if (haveBothYears) {
-      const positiveScale = document.querySelector("#map-positive-scale");
-      if (maxTotal > 0) {
-        positiveScale.classList.toggle("single-value", maxTotal === 1);
-        document.querySelector("#map-maximum").textContent = numberFormat.format(maxTotal);
-        positiveScale.hidden = false;
-      }
-      document.querySelector("#map-scale").hidden = false;
-    }
     document.querySelector(".map-footer").hidden = false;
-    status.hidden = true;
-    if (!haveBothYears) document.querySelector("#map-key").append(" · Combined totals unavailable");
+    status.hidden = haveBothYears;
+    if (!haveBothYears) status.textContent = "Combined totals unavailable.";
   } catch (error) {
     document.querySelector(".map-viewport").hidden = true;
     status.textContent = "The country map could not be loaded.";
