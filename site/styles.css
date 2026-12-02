@@ -43,11 +43,18 @@ th, td { text-align: left; }
 .counts td.numeric { font-size: 1.05rem; }
 .country-charts { padding-top: .8rem; border-top: 2px solid var(--ink); }
 .country-charts h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; font-weight: 600; }
-.country-charts figure { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding-block: .8rem; border-bottom: 1px solid var(--rule); }
-.country-charts figcaption strong { display: block; font-size: 1.25rem; font-weight: 600; }
+.country-charts figure { margin: 0; padding-block: .8rem; border-bottom: 1px solid var(--rule); }
+.country-charts figcaption { display: flex; align-items: baseline; gap: .55rem; }
+.country-charts figcaption strong { font-size: 1.25rem; font-weight: 600; }
+.country-scope { border-left: 1px solid var(--rule); padding-left: .55rem; font-variant-numeric: tabular-nums; }
 .country-scope, #country-method { color: var(--muted); font-size: .9rem; }
 #country-method { margin-top: .8rem; }
-.country-pie { flex: none; width: min(48%, 8.5rem); aspect-ratio: 1; border-radius: 50%; }
+.country-pie { position: relative; display: grid; grid-template-columns: 1fr 36% 1fr; column-gap: 6%; margin-block: .65rem .25rem; }
+.pie-disc { align-self: center; aspect-ratio: 1; border-radius: 50%; }
+.pie-labels { display: flex; flex-direction: column; justify-content: space-evenly; gap: .45rem; min-width: 0; }
+.pie-labels.left { text-align: right; }
+.pie-label { font-size: .875rem; line-height: 1.18; overflow-wrap: anywhere; text-wrap: balance; }
+.pie-leaders { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--muted); stroke-width: .8; pointer-events: none; }
 .country-list { margin-top: .65rem; font-size: .9rem; }
 .country-list th, .country-list td { padding: .2rem .16rem; }
 .country-list thead th { color: var(--muted); font-weight: 600; }

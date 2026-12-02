@@ -79,10 +79,47 @@ function knownCountryChart(chart) {
     }
   }
   if (!Number.isSafeInteger(paperCount) || paperCount < 0 || Boolean(paperCount) !== Boolean(countries.length)) return null;
-  return { paper_count: paperCount, countries };
+  const hasWorkIds = countries.every(entry => Array.isArray(entry.work_ids) &&
+    entry.work_ids.length > 0 && entry.work_ids.every(id => typeof id === "string" && /^W\d+$/.test(id)));
+  return { paper_count: paperCount, countries, hasWorkIds };
 }
 
-function countryRow({ name, color, weights }, charts) {
+function paperCountLink(ids, text, description) {
+  const url = new URL("https://openalex.org/works");
+  url.searchParams.set("filter", `ids.openalex:${ids.join("|")}`);
+  const link = openAlexLink(url.href, text);
+  link.setAttribute("aria-label", description);
+  return link;
+}
+
+function appendPaperCount(cell, workIds, name, year) {
+  const count = workIds.size;
+  if (!count) {
+    cell.textContent = "0";
+    return;
+  }
+  const ids = [...workIds];
+  const description = `${name}, ${year}: ${numberFormat.format(count)} ${count === 1 ? "paper" : "papers"} on OpenAlex`;
+  // OpenAlex accepts at most 100 work IDs per filter.
+  if (count <= 100) {
+    cell.append(paperCountLink(ids, numberFormat.format(count), description));
+    return;
+  }
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = numberFormat.format(count);
+  details.append(summary);
+  for (let start = 0; start < count; start += 100) {
+    const batch = ids.slice(start, start + 100);
+    const range = `${start + 1}–${start + batch.length}`;
+    const line = document.createElement("div");
+    line.append(paperCountLink(batch, range, `${description}, papers ${range}`));
+    details.append(line);
+  }
+  cell.append(details);
+}
+
+function countryRow({ name, color, workIds }, charts) {
   const row = document.createElement("tr");
   const label = document.createElement("th");
   label.scope = "row";
@@ -97,9 +134,8 @@ function countryRow({ name, color, weights }, charts) {
   for (const [index, chart] of charts.entries()) {
     const cell = document.createElement("td");
     cell.className = "numeric";
-    if (chart?.paper_count) {
-      const share = weights[index] / chart.paper_count;
-      cell.textContent = share > 0 && share < 0.0005 ? "<0.1%" : percentFormat.format(share);
+    if (chart?.hasWorkIds) {
+      appendPaperCount(cell, workIds[index], name, years[index]);
     } else {
       cell.textContent = "—";
     }
@@ -112,20 +148,60 @@ function renderPie(figure, chart, slices, index) {
   if (!chart) return;
   const scope = figure.querySelector(".country-scope");
   const papers = chart.paper_count === 1 ? "paper" : "papers";
-  scope.textContent = `${numberFormat.format(chart.paper_count)} cyclone ${papers} with a recorded country`;
+  scope.textContent = numberFormat.format(chart.paper_count);
+  scope.title = `${scope.textContent} cyclone ${papers} with a recorded first-author country`;
+  figure.setAttribute("aria-label", `${years[index]}: ${scope.title}`);
   if (chart.paper_count === 0) return;
 
-  let start = 0;
+  const pie = figure.querySelector(".country-pie");
+  const disc = document.createElement("div");
+  disc.className = "pie-disc";
+  const leaders = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  leaders.classList.add("pie-leaders");
+  const columns = ["left", "right"].map(side => {
+    const column = document.createElement("div");
+    column.className = `pie-labels ${side}`;
+    return column;
+  });
   const stops = [];
+  const labels = [];
+  let start = 0;
   const active = slices.filter(slice => slice.weights[index] > 0);
-  for (const { color, weights } of active) {
+  for (const { name, color, weights } of active) {
     const end = start + 100 * weights[index] / chart.paper_count;
+    const angle = (start + end) / 200 * Math.PI * 2 - Math.PI / 2;
+    const label = document.createElement("span");
+    label.className = "pie-label";
+    label.textContent = name;
+    const line = document.createElementNS(leaders.namespaceURI, "polyline");
+    leaders.append(line);
+    labels.push({ label, line, dx: Math.cos(angle), dy: Math.sin(angle) });
     stops.push(`${color} ${start}% ${end}%`);
     start = end;
   }
-  const pie = figure.querySelector(".country-pie");
-  pie.style.background = active.length === 1 ? active[0].color : `conic-gradient(${stops.join(", ")})`;
+  labels.sort((a, b) => a.dy - b.dy);
+  for (const { label, dx } of labels) columns[dx < 0 ? 0 : 1].append(label);
+  disc.style.background = active.length === 1 ? active[0].color : `conic-gradient(${stops.join(", ")})`;
+  pie.replaceChildren(columns[0], disc, columns[1], leaders);
   pie.hidden = false;
+
+  function positionLeaders() {
+    const box = pie.getBoundingClientRect();
+    const circle = disc.getBoundingClientRect();
+    const radius = circle.width / 2;
+    const cx = circle.left - box.left + radius;
+    const cy = circle.top - box.top + radius;
+    for (const { label, line, dx, dy } of labels) {
+      const text = label.getBoundingClientRect();
+      const side = dx < 0 ? -1 : 1;
+      const x = (dx < 0 ? text.right + 2 : text.left - 2) - box.left;
+      const y = text.top - box.top + text.height / 2;
+      line.setAttribute("points", `${cx + radius * dx},${cy + radius * dy} ${cx + side * (radius + 3)},${cy + radius * dy} ${x},${y}`);
+    }
+  }
+  const observer = new ResizeObserver(positionLeaders);
+  observer.observe(pie);
+  for (const { label } of labels) observer.observe(label);
 }
 
 function renderCountryCharts(chartsByYear) {
@@ -133,13 +209,17 @@ function renderCountryCharts(chartsByYear) {
   const regionNames = new Intl.DisplayNames("en", { type: "region" });
   const byCountry = new Map();
   for (const [index, chart] of charts.entries()) {
-    for (const { code, weight } of chart?.countries ?? []) {
+    for (const { code, weight, work_ids } of chart?.countries ?? []) {
       if (!byCountry.has(code)) {
-        byCountry.set(code, { name: regionNames.of(code), total: 0, weights: [0, 0] });
+        const name = code === "HK" ? "Hong Kong" : regionNames.of(code);
+        byCountry.set(code, { name, total: 0, weights: [0, 0], workIds: [new Set(), new Set()] });
       }
       const country = byCountry.get(code);
       country.weights[index] += weight;
       country.total += weight;
+      if (chart.hasWorkIds) {
+        for (const id of work_ids) country.workIds[index].add(id);
+      }
     }
   }
 
@@ -152,6 +232,7 @@ function renderCountryCharts(chartsByYear) {
     slices.push({
       name: "Other countries", color: colors.at(-1),
       weights: years.map((_, index) => others.reduce((sum, country) => sum + country.weights[index], 0)),
+      workIds: years.map((_, index) => new Set(others.flatMap(country => [...country.workIds[index]]))),
     });
     document.querySelector("#country-others tbody").replaceChildren(...others.map(country => countryRow(country, charts)));
     const details = document.querySelector("#country-details");
@@ -168,7 +249,7 @@ function renderCountryCharts(chartsByYear) {
 async function loadCounts() {
   const status = document.querySelector("#status");
   try {
-    const response = await fetch("./data.json?schema=country-charts", { cache: "no-cache" });
+    const response = await fetch("./data.json?schema=country-works", { cache: "no-cache" });
     if (!response.ok) throw new Error("Missing count data");
     const { updated_at, journals, country_charts, country_chart } = await response.json();
     const date = new Date(updated_at);

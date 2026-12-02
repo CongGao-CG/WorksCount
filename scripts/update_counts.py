@@ -3,7 +3,7 @@
 import json
 import os
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -81,6 +81,7 @@ def fetch_cyclone_chart(year):
     }
     counts = dict.fromkeys(JOURNALS, 0)
     weights = Counter()
+    work_ids = defaultdict(list)
     seen = set()
     page = 1
     while True:
@@ -91,10 +92,14 @@ def fetch_cyclone_chart(year):
                 raise ValueError(f"Unexpected or duplicate OpenAlex work: {work['id']}")
             seen.add(work["id"])
             counts[source_id] += 1
+            work_id = work["id"].rsplit("/", 1)[-1]
+            if not work_id.startswith("W") or not work_id[1:].isdigit():
+                raise ValueError(f"Invalid OpenAlex work ID: {work['id']}")
             first = next((a for a in work["authorships"] if a["author_position"] == "first"), {})
             countries = set(first.get("countries") or []) or {None}
             for country in countries:
                 weights[country] += 1 / len(countries)
+                work_ids[country].append(work_id)
         if len(seen) == payload["meta"]["count"]:
             break
         if len(payload["results"]) != PAGE_SIZE or len(seen) > payload["meta"]["count"]:
@@ -104,7 +109,7 @@ def fetch_cyclone_chart(year):
     chart = {
         "paper_count": len(seen),
         "countries": [
-            {"code": code, "weight": weight}
+            {"code": code, "weight": weight, "work_ids": work_ids[code]}
             for code, weight in sorted(weights.items(), key=lambda pair: (-pair[1], pair[0] or ""))
         ],
     }

@@ -7,8 +7,8 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=7">
-  <script src="./app.js?v=12" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=8">
+  <script src="./app.js?v=13" defer></script>
 </head>
 <body>
   <main class="wrap">
@@ -57,18 +57,18 @@
           <div class="country-pie" aria-hidden="true" hidden></div>
         </figure>
         <div id="country-distribution" hidden>
-          <table id="country-legend" class="country-list" aria-label="Share of cyclone papers with a recorded first-author country, by country and year">
+          <table id="country-legend" class="country-list" aria-label="Number of cyclone papers by first-author affiliation country and year">
             <thead><tr><th scope="col">Country</th><th scope="col" class="numeric">2025</th><th scope="col" class="numeric">2026</th></tr></thead>
             <tbody></tbody>
           </table>
           <details id="country-details" hidden>
             <summary>Other countries</summary>
-            <table id="country-others" class="country-list" aria-label="Other countries as shares of cyclone papers with a recorded first-author country in each year">
+            <table id="country-others" class="country-list" aria-label="Number of cyclone papers for each of the other first-author affiliation countries by year">
               <thead><tr><th scope="col">Country</th><th scope="col" class="numeric">2025</th><th scope="col" class="numeric">2026</th></tr></thead>
               <tbody></tbody>
             </table>
           </details>
-          <p id="country-method">Percentages use only papers with a recorded first-author affiliation country. A paper with multiple first-author countries is split equally among them.</p>
+          <p id="country-method">The pies split each paper equally among its first author’s recorded countries. The table counts each matching paper once per row.</p>
         </div>
       </section>
     </div>
