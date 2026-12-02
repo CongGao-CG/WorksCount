@@ -3,6 +3,7 @@
 import json
 import os
 import time
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -13,6 +14,8 @@ from urllib.request import Request, urlopen
 
 OUTPUT = Path(__file__).resolve().parents[1] / "site" / "data.json"
 CYCLONE_TOPIC_ID = "T11483"
+SOURCE_FIELD = "primary_location.source.id"
+PAGE_SIZE = 100
 JOURNALS = {
     "S137773608": ("Nature", "0028-0836"),
     "S3880285": ("Science", "0036-8075"),
@@ -25,25 +28,22 @@ JOURNALS = {
 }
 
 
-def fetch_counts(year, topic_id=None):
-    source_field = "primary_location.source.id"
-    filters = ["type:article", f"publication_year:{year}", f"{source_field}:{'|'.join(JOURNALS)}"]
+def work_filters(year, topic_id=None):
+    filters = ["type:article", f"publication_year:{year}", f"{SOURCE_FIELD}:{'|'.join(JOURNALS)}"]
     if topic_id:
         filters.append(f"topics.id:{topic_id}")
-    query = urlencode({
-        "filter": ",".join(filters),
-        "group_by": source_field,
-        "per_page": 100,
-    })
-    request = Request(f"https://api.openalex.org/works?{query}")
+    return ",".join(filters)
+
+
+def fetch_works(params):
+    request = Request(f"https://api.openalex.org/works?{urlencode(params)}")
     if key := os.environ.get("OPENALEX_API_KEY"):
         request.add_header("Authorization", f"Bearer {key}")
 
     for attempt in range(4):
         try:
             with urlopen(request, timeout=45) as response:
-                payload = json.load(response)
-            break
+                return json.load(response)
         except (HTTPError, URLError, TimeoutError) as error:
             if isinstance(error, HTTPError) and error.code not in {429, 500, 502, 503, 504}:
                 raise
@@ -51,6 +51,13 @@ def fetch_counts(year, topic_id=None):
                 raise
             time.sleep(2 ** (attempt + 1))
 
+
+def fetch_counts(year, topic_id=None):
+    payload = fetch_works({
+        "filter": work_filters(year, topic_id),
+        "group_by": SOURCE_FIELD,
+        "per_page": PAGE_SIZE,
+    })
     counts = dict.fromkeys(JOURNALS, 0)
     seen = set()
     for group in payload["group_by"]:
@@ -65,13 +72,53 @@ def fetch_counts(year, topic_id=None):
     return counts
 
 
+def fetch_cyclone_chart(year):
+    params = {
+        "filter": work_filters(year, CYCLONE_TOPIC_ID),
+        "select": "id,primary_location,authorships",
+        "sort": "ids.openalex:asc",
+        "per_page": PAGE_SIZE,
+    }
+    counts = dict.fromkeys(JOURNALS, 0)
+    weights = Counter()
+    seen = set()
+    page = 1
+    while True:
+        payload = fetch_works({**params, "page": page})
+        for work in payload["results"]:
+            source_id = work["primary_location"]["source"]["id"].rsplit("/", 1)[-1]
+            if source_id not in counts or work["id"] in seen:
+                raise ValueError(f"Unexpected or duplicate OpenAlex work: {work['id']}")
+            seen.add(work["id"])
+            counts[source_id] += 1
+            first = next((a for a in work["authorships"] if a["author_position"] == "first"), {})
+            countries = set(first.get("countries") or []) or {None}
+            for country in countries:
+                weights[country] += 1 / len(countries)
+        if len(seen) == payload["meta"]["count"]:
+            break
+        if len(payload["results"]) != PAGE_SIZE or len(seen) > payload["meta"]["count"]:
+            raise ValueError(f"Incomplete OpenAlex cyclone records for {year}")
+        page += 1
+
+    chart = {
+        "paper_count": len(seen),
+        "countries": [
+            {"code": code, "weight": weight}
+            for code, weight in sorted(weights.items(), key=lambda pair: (-pair[1], pair[0] or ""))
+        ],
+    }
+    return counts, chart
+
+
 def main():
     previous = fetch_counts(2025)
     current = fetch_counts(2026)
-    previous_cyclones = fetch_counts(2025, CYCLONE_TOPIC_ID)
-    current_cyclones = fetch_counts(2026, CYCLONE_TOPIC_ID)
+    previous_cyclones, previous_chart = fetch_cyclone_chart(2025)
+    current_cyclones, current_chart = fetch_cyclone_chart(2026)
     snapshot = {
         "updated_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "country_charts": {"2025": previous_chart, "2026": current_chart},
         "journals": [
             {
                 "name": name,

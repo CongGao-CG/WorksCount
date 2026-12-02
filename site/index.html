@@ -7,8 +7,8 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script src="./app.js?v=8" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="./app.js?v=11" defer></script>
 </head>
 <body>
   <main class="wrap">
@@ -21,29 +21,56 @@
     </div>
 
     <p id="status" role="status">Loading article counts…</p>
-    <noscript><p>Enable JavaScript to view the table.</p></noscript>
+    <noscript><p>Enable JavaScript to view the table and charts.</p></noscript>
 
-    <div class="counts" role="region" aria-label="Article counts by journal and topic" tabindex="0" hidden>
-      <table aria-label="Article counts by journal, topic, and publication year">
-        <colgroup><col class="journal-col"></colgroup>
-        <colgroup><col class="prior-year"><col></colgroup>
-        <colgroup><col class="prior-year"><col></colgroup>
-        <thead>
-          <tr>
-            <th scope="col" rowspan="2">Journal</th>
-            <th scope="colgroup" colspan="2">All articles</th>
-            <th scope="colgroup" colspan="2">Tropical and Extratropical Cyclones Research</th>
-          </tr>
-          <tr>
-            <th scope="col" class="numeric">2025</th>
-            <th scope="col" class="numeric">2026 (% of 2025)</th>
-            <th scope="col" class="numeric">2025</th>
-            <th scope="col" class="numeric">2026 (% of 2025)</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p id="cyclone-status" hidden>Cyclone topic counts are unavailable in this snapshot.</p>
+    <div class="dashboard" hidden>
+      <div class="counts" role="region" aria-label="Article counts by journal and topic" tabindex="0">
+        <table aria-label="Article counts by journal, topic, and publication year">
+          <colgroup><col class="journal-col"></colgroup>
+          <colgroup><col class="prior-year"><col></colgroup>
+          <colgroup><col class="prior-year"><col></colgroup>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Journal</th>
+              <th scope="colgroup" colspan="2">All articles</th>
+              <th scope="colgroup" colspan="2">Tropical and Extratropical Cyclones Research</th>
+            </tr>
+            <tr>
+              <th scope="col" class="numeric">2025</th>
+              <th scope="col" class="numeric">2026 (% of 2025)</th>
+              <th scope="col" class="numeric">2025</th>
+              <th scope="col" class="numeric">2026 (% of 2025)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="cyclone-status" hidden>Cyclone topic counts are unavailable in this snapshot.</p>
+      </div>
+      <section class="country-charts" aria-labelledby="country-title">
+        <h2 id="country-title">First-author affiliations</h2>
+        <figure id="country-2025">
+          <figcaption><strong>2025</strong><span class="country-scope">Country data unavailable</span></figcaption>
+          <div class="country-pie" aria-hidden="true" hidden></div>
+        </figure>
+        <figure id="country-2026">
+          <figcaption><strong>2026</strong><span class="country-scope">Country data unavailable</span></figcaption>
+          <div class="country-pie" aria-hidden="true" hidden></div>
+        </figure>
+        <div id="country-distribution" hidden>
+          <table id="country-legend" class="country-list" aria-label="Share of cyclone papers with a recorded first-author country, by country and year">
+            <thead><tr><th scope="col">Country</th><th scope="col" class="numeric">2025</th><th scope="col" class="numeric">2026</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <details id="country-details" hidden>
+            <summary>Other countries</summary>
+            <table id="country-others" class="country-list" aria-label="Other countries as shares of cyclone papers with a recorded first-author country in each year">
+              <thead><tr><th scope="col">Country</th><th scope="col" class="numeric">2025</th><th scope="col" class="numeric">2026</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </details>
+          <p id="country-method">Percentages use only papers with a recorded first-author affiliation country. A paper with multiple first-author countries is split equally among them.</p>
+        </div>
+      </section>
     </div>
 
     <p class="method">Each count includes works that OpenAlex classifies as articles, assigns to the indicated publication year, and lists under the journal as their primary source. The 2026 counts reflect records available at the latest update.</p>
