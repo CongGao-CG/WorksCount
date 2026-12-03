@@ -7,9 +7,9 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
   <script src="./map-labels.js?v=1" defer></script>
-  <script src="./country-map.js?v=4" defer></script>
+  <script src="./country-map.js?v=5" defer></script>
   <script src="./app.js?v=14" defer></script>
 </head>
 <body>
@@ -58,12 +58,9 @@
           </div>
           <p id="map-status" role="status">Loading country map…</p>
           <div class="map-viewport" role="region" aria-label="World map, scroll horizontally on small screens" tabindex="0" hidden>
-            <svg id="map-world" role="img" aria-labelledby="map-title" aria-description="Labels give 2025 and 2026 counts in that order. Darker red indicates more papers across both years."></svg>
+            <svg id="map-world" role="img" aria-labelledby="map-title" aria-description="Labels give 2025 and 2026 counts in that order. Darker red indicates a higher rank by combined paper count. Ties share a shade."></svg>
           </div>
-          <div class="map-footer" hidden>
-            <div id="map-detail" aria-live="polite"></div>
-            <small>Boundaries from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></small>
-          </div>
+          <div id="map-detail" aria-live="polite"></div>
         </section>
       </div>
       <section class="country-charts" aria-labelledby="country-title">

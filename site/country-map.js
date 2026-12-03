@@ -23,8 +23,8 @@ async function renderCountryMap(charts, byCountry) {
     if (geometry.contextPath) land.append(mapElement("path", { d: geometry.contextPath }));
     const entries = [];
     const regions = new Map();
-    const maxTotal = Math.max(0, ...Array.from(byCountry.values(), country =>
-      country.workIds[0].size + country.workIds[1].size));
+    const totals = Array.from(byCountry.values(), country => country.workIds[0].size + country.workIds[1].size);
+    const rankedTotals = [...new Set(totals.filter(total => total > 0))].sort((a, b) => b - a);
     const names = new Intl.DisplayNames("en", { type: "region" });
     for (const { code, point, d, small } of geometry.countries) {
       const country = byCountry.get(code);
@@ -37,11 +37,14 @@ async function renderCountryMap(charts, byCountry) {
       if (haveBothYears) {
         const total = counts[0] + counts[1];
         group.dataset.total = total;
-        if (total > 0) {
-          const intensity = maxTotal === 1 ? 0 : (total - 1) / (maxTotal - 1);
-          group.style.setProperty("--map-intensity", `${intensity * 100}%`);
-        }
         title.textContent += ` · Total: ${total}`;
+        if (total > 0) {
+          const rank = rankedTotals.indexOf(total) + 1;
+          const intensity = rankedTotals.length === 1 ? 1 : (rankedTotals.length - rank) / (rankedTotals.length - 1);
+          group.dataset.rank = rank;
+          group.style.setProperty("--map-intensity", `${intensity * 100}%`);
+          title.textContent += ` · Rank: ${rank}`;
+        }
       }
       group.append(title);
       if (d) group.append(mapElement("path", { d }));
@@ -101,7 +104,6 @@ async function renderCountryMap(charts, byCountry) {
       if (target) selectCountry(target.dataset.countryLabel ?? target.dataset.country);
     });
     picker.hidden = false;
-    document.querySelector(".map-footer").hidden = false;
     status.hidden = haveBothYears;
     if (!haveBothYears) status.textContent = "Combined totals unavailable.";
   } catch (error) {

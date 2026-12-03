@@ -54,7 +54,7 @@ th, td { text-align: left; }
 .map-land { fill: #e5e7e4; stroke: #fff; stroke-width: .55; stroke-linejoin: round; }
 .map-land [data-country], .map-label { cursor: pointer; }
 .map-land [data-total="0"] { fill: var(--map-zero); }
-.map-land [data-total]:not([data-total="0"]) { fill: color-mix(in srgb, var(--map-high) var(--map-intensity), var(--map-low)); }
+.map-land [data-rank] { fill: color-mix(in srgb, var(--map-high) var(--map-intensity), var(--map-low)); }
 .map-land [data-country]:hover, .map-land .selected { stroke: #653d39; stroke-width: 1.4; }
 .map-label-name, .map-label-counts { fill: var(--ink); font-size: 13px; }
 .map-label-name { font-weight: 500; }
@@ -63,11 +63,9 @@ th, td { text-align: left; }
 .map-label-dot { fill: none; stroke: #614540; stroke-width: .8; pointer-events: none; }
 .map-label-back { fill: #fafcf9; fill-opacity: .95; }
 .map-label:hover .map-label-back, .map-label.selected .map-label-back { stroke: var(--present); }
-.map-footer { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .5rem; }
-.map-footer small { margin-left: auto; color: var(--muted); font-size: .78rem; }
-.map-footer small a { color: inherit; }
 #map-detail, #map-detail > div { display: flex; gap: .4rem; align-items: baseline; }
 #map-detail { flex-wrap: wrap; column-gap: 1rem; font-size: .92rem; }
+#map-detail:not(:empty) { margin-top: .5rem; }
 .country-charts h2 { margin: 0; font-size: 1.4rem; line-height: 1.25; font-weight: 600; }
 .country-charts figure { margin: 0; padding-block: .8rem; border-bottom: 1px solid var(--rule); }
 .country-charts figcaption { display: flex; align-items: baseline; gap: .55rem; }
