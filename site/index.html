@@ -7,10 +7,10 @@
   <meta name="description" content="OpenAlex article counts for eight science journals in 2025 and 2026.">
   <title>Journal article counts · Works Count</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="stylesheet" href="./styles.css?v=14">
   <script src="./map-labels.js?v=1" defer></script>
   <script src="./country-map.js?v=5" defer></script>
-  <script src="./app.js?v=14" defer></script>
+  <script src="./app.js?v=15" defer></script>
 </head>
 <body>
   <main class="wrap">
@@ -50,7 +50,7 @@
           <p id="cyclone-status" hidden>Cyclone topic counts are unavailable in this snapshot.</p>
         </div>
         <section id="country-map" aria-labelledby="map-title">
-          <div class="map-heading">
+          <div class="section-heading">
             <h2 id="map-title">Cyclone papers by first-author country</h2>
             <select id="map-country" aria-label="Find a country on the map" hidden>
               <option value="">Find a country</option>
@@ -61,6 +61,16 @@
             <svg id="map-world" role="img" aria-labelledby="map-title" aria-description="Labels give 2025 and 2026 counts in that order. Darker red indicates a higher rank by combined paper count. Ties share a shade."></svg>
           </div>
           <div id="map-detail" aria-live="polite"></div>
+        </section>
+        <section id="recent-papers" aria-labelledby="recent-title">
+          <div class="section-heading">
+            <h2 id="recent-title">Recent cyclone papers</h2>
+            <label id="recent-filter" hidden>
+              Published in the last <input id="recent-days" type="number" min="1" step="1" value="30" required> days (UTC)
+            </label>
+          </div>
+          <p id="recent-status" role="status">Paper details are unavailable in this snapshot.</p>
+          <ul id="recent-list" hidden></ul>
         </section>
       </div>
       <section class="country-charts" aria-labelledby="country-title">

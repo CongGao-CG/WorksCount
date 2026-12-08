@@ -62,6 +62,54 @@ function renderRows(rows, journals) {
   rows.replaceChildren(fragment);
 }
 
+function renderRecentPapers(papers, journals) {
+  const names = new Map(journals.map(journal => [journal.source_id, journal.name]));
+  if (!Array.isArray(papers) || !papers.every(paper =>
+    paper && /^W\d+$/.test(paper.id) && typeof paper.title === "string" &&
+    names.has(paper.source_id) && /^\d{4}-\d{2}-\d{2}$/.test(paper.publication_date) &&
+    Number.isFinite(Date.parse(paper.publication_date)))) return;
+
+  const ordered = [...papers].sort((a, b) =>
+    b.publication_date.localeCompare(a.publication_date) || a.title.localeCompare(b.title));
+  const days = document.querySelector("#recent-days");
+  const status = document.querySelector("#recent-status");
+  const list = document.querySelector("#recent-list");
+  function update() {
+    const windowDays = days.valueAsNumber;
+    if (!days.validity.valid || !Number.isInteger(windowDays)) {
+      list.replaceChildren();
+      list.hidden = true;
+      status.textContent = "Enter a whole number of days greater than zero.";
+      return;
+    }
+    const dayMs = 86_400_000;
+    const today = Math.floor(Date.now() / dayMs);
+    const items = document.createDocumentFragment();
+    for (const paper of ordered) {
+      const published = Date.parse(paper.publication_date);
+      const age = today - published / dayMs;
+      if (age < 0 || age >= windowDays) continue;
+      const item = document.createElement("li");
+      const meta = document.createElement("p");
+      meta.className = "paper-meta";
+      const date = document.createElement("time");
+      date.dateTime = paper.publication_date;
+      date.textContent = dateFormat.format(published);
+      meta.append(names.get(paper.source_id), " · ", date);
+      item.append(openAlexLink(`https://openalex.org/${paper.id}`, paper.title), meta);
+      items.append(item);
+    }
+    const count = items.childElementCount;
+    status.textContent = count ? `${numberFormat.format(count)} ${count === 1 ? "paper" : "papers"}` :
+      "No cyclone papers published in this period.";
+    list.replaceChildren(items);
+    list.hidden = !count;
+  }
+  document.querySelector("#recent-filter").hidden = false;
+  days.addEventListener("input", update);
+  update();
+}
+
 function knownCountryChart(chart) {
   if (!chart || !Number.isSafeInteger(chart.paper_count) || chart.paper_count < 0 ||
       !Array.isArray(chart.countries) || Boolean(chart.paper_count) !== Boolean(chart.countries.length)) return null;
@@ -252,9 +300,9 @@ function renderCountryCharts(charts, byCountry) {
 async function loadCounts() {
   const status = document.querySelector("#status");
   try {
-    const response = await fetch("./data.json?schema=country-works", { cache: "no-cache" });
+    const response = await fetch("./data.json?schema=cyclone-papers", { cache: "no-cache" });
     if (!response.ok) throw new Error("Missing count data");
-    const { updated_at, journals, country_charts, country_chart } = await response.json();
+    const { updated_at, journals, country_charts, country_chart, cyclone_papers } = await response.json();
     const date = new Date(updated_at);
     if (typeof updated_at !== "string" || Number.isNaN(date.getTime()) ||
         !Array.isArray(journals) || journals.length === 0 ||
@@ -263,6 +311,7 @@ async function loadCounts() {
       throw new Error("Invalid count data");
     }
     renderRows(document.querySelector("#rows"), journals);
+    renderRecentPapers(cyclone_papers, journals);
     const updated = document.querySelector("#updated");
     updated.dateTime = updated_at;
     updated.textContent = dateFormat.format(date) + " UTC";
